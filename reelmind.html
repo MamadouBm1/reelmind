@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReelMind – Générateur de Contenu Viral IA</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
+
+:root {
+  --bg: #080810;
+  --surface: #0f0f1a;
+  --surface2: #16162a;
+  --surface3: #1e1e30;
+  --border: #252538;
+  --accent: #a855f7;
+  --accent2: #f97316;
+  --accent3: #06b6d4;
+  --glow: rgba(168,85,247,0.2);
+  --text: #eeeef8;
+  --muted: #7878a0;
+  --green: #22c55e;
+  --red: #ef4444;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; min-height: 100vh; }
+
+/* ── MODAL OVERLAY ── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(8px); z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.hidden { display: none; }
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  width: 100%; max-width: 440px;
+  padding: 40px 36px;
+  position: relative;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 60px rgba(168,85,247,0.1);
+}
+
+.modal-logo {
+  text-align: center;
+  margin-bottom: 28px;
+}
+.modal-logo .logo-big {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 2rem; font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.modal-logo p { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
+
+.modal-tabs {
+  display: flex; gap: 4px;
+  background: var(--surface2);
+  border-radius: 12px; padding: 4px;
+  margin-bottom: 28px;
+}
+.modal-tab {
+  flex: 1; padding: 10px;
+  border-radius: 9px; border: none;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600; font-size: 0.9rem;
+  cursor: pointer; transition: all 0.2s;
+  background: transparent; color: var(--muted);
+}
+.modal-tab.active { background: var(--accent); color: white; }
+
+.modal-field { margin-bottom: 16px; }
+.modal-field label {
+  display: block; font-size: 0.78rem; font-weight: 600;
+  color: var(--muted); margin-bottom: 7px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.modal-field input {
+  width: 100%; background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px; padding: 13px 16px;
+  color: var(--text); font-family: 'Inter', sans-serif;
+  font-size: 0.95rem; outline: none; transition: border-color 0.2s;
+}
+.modal-field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow); }
+
+.modal-btn {
+  width: 100%; padding: 14px;
+  background: linear-gradient(135deg, var(--accent), #7c3aed);
+  color: white; border: none; border-radius: 12px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700; font-size: 1rem; cursor: pointer;
+  transition: all 0.2s; margin-top: 8px;
+  box-shadow: 0 4px 20px rgba(168,85,247,0.35);
+}
+.modal-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 30px rgba(168,85,247,0.45); }
+
+.modal-divider {
+  display: flex; align-items: center; gap: 12px;
+  margin: 20px 0; color: var(--muted); font-size: 0.8rem;
+}
+.modal-divider::before, .modal-divider::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+
+.social-btn {
+  width: 100%; padding: 12px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 10px; color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600; font-size: 0.9rem; cursor: pointer;
+  transition: all 0.2s; display: flex; align-items: center;
+  justify-content: center; gap: 10px; margin-bottom: 10px;
+}
+.social-btn:hover { border-color: var(--accent); }
+
+.modal-footer {
+  text-align: center; margin-top: 20px;
+  color: var(--muted); font-size: 0.82rem;
+}
+.modal-footer span { color: var(--accent); cursor: pointer; font-weight: 600; }
+.modal-footer span:hover { text-decoration: underline; }
+
+.close-modal {
+  position: absolute; top: 16px; right: 16px;
+  background: var(--surface2); border: 1px solid var(--border);
+  color: var(--muted); width: 32px; height: 32px;
+  border-radius: 8px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; transition: all 0.2s;
+}
+.close-modal:hover { color: var(--text); border-color: var(--muted); }
+
+/* ── UPGRADE MODAL ── */
+.upgrade-modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  width: 100%; max-width: 500px;
+  padding: 40px 32px;
+  position: relative;
+  text-align: center;
+}
+.upgrade-icon { font-size: 3.5rem; margin-bottom: 16px; }
+.upgrade-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.6rem; font-weight: 800; margin-bottom: 10px;
+}
+.upgrade-sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 28px; line-height: 1.6; }
+.upgrade-features {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 12px; margin-bottom: 28px; text-align: left;
+}
+.upgrade-feat {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px;
+  font-size: 0.85rem;
+}
+.upgrade-feat-icon { font-size: 1.3rem; margin-bottom: 6px; display: block; }
+.upgrade-feat-name { font-weight: 600; color: var(--text); margin-bottom: 3px; }
+.upgrade-feat-desc { color: var(--muted); font-size: 0.78rem; }
+.upgrade-price {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 2.5rem; font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin-bottom: 4px;
+}
+.upgrade-period { color: var(--muted); font-size: 0.85rem; margin-bottom: 20px; }
+.btn-upgrade {
+  width: 100%; padding: 16px;
+  background: linear-gradient(135deg, var(--accent), #7c3aed);
+  color: white; border: none; border-radius: 12px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700; font-size: 1.05rem; cursor: pointer;
+  box-shadow: 0 4px 20px rgba(168,85,247,0.35);
+  margin-bottom: 12px; transition: all 0.2s;
+}
+.btn-upgrade:hover { transform: translateY(-1px); }
+.btn-cancel-upgrade {
+  background: none; border: none; color: var(--muted);
+  font-size: 0.85rem; cursor: pointer; padding: 8px;
+  transition: color 0.2s;
+}
+.btn-cancel-upgrade:hover { color: var(--text); }
+
+/* ── NAV ── */
+nav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 32px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(8,8,16,0.95);
+  position: sticky; top: 0; z-index: 90;
+  backdrop-filter: blur(16px);
+}
+.logo {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 800; font-size: 1.4rem;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  letter-spacing: -0.5px;
+}
+.nav-badge {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: white; font-size: 0.62rem; font-weight: 700;
+  padding: 3px 8px; border-radius: 20px; letter-spacing: 1px;
+  margin-left: 8px; vertical-align: middle; -webkit-text-fill-color: white;
+}
+.nav-right { display: flex; gap: 10px; align-items: center; }
+
+/* credits badge */
+.credits-badge {
+  display: flex; align-items: center; gap: 7px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 7px 14px;
+  font-size: 0.82rem; font-weight: 600;
+  color: var(--muted); cursor: pointer;
+  transition: all 0.2s;
+}
+.credits-badge:hover { border-color: var(--accent); color: var(--text); }
+.credits-num { color: var(--accent); font-weight: 700; }
+
+.user-avatar {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; cursor: pointer;
+  border: 2px solid transparent;
+  transition: border-color 0.2s;
+}
+.user-avatar:hover { border-color: var(--accent); }
+
+.btn {
+  padding: 9px 18px; border-radius: 10px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600; font-size: 0.88rem;
+  cursor: pointer; border: none; transition: all 0.2s;
+}
+.btn-ghost {
+  background: transparent; color: var(--muted);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { color: var(--text); border-color: var(--accent); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), #7c3aed);
+  color: white; box-shadow: 0 0 18px var(--glow);
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 0 28px var(--glow); }
+
+/* ── HERO ── */
+.hero {
+  text-align: center; padding: 72px 20px 52px;
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute;
+  top: -80px; left: 50%; transform: translateX(-50%);
+  width: 700px; height: 500px;
+  background: radial-gradient(ellipse, rgba(168,85,247,0.1) 0%, transparent 65%);
+  pointer-events: none;
+}
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(168,85,247,0.1);
+  border: 1px solid rgba(168,85,247,0.35);
+  color: var(--accent); font-size: 0.78rem; font-weight: 600;
+  padding: 6px 16px; border-radius: 20px;
+  margin-bottom: 22px; letter-spacing: 1px; text-transform: uppercase;
+}
+.pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--green); position: relative; }
+.pulse::after {
+  content: ''; position: absolute; inset: -3px;
+  border-radius: 50%; background: rgba(34,197,94,0.3);
+  animation: pulseAnim 1.5s ease-in-out infinite;
+}
+@keyframes pulseAnim { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: 0.4; } }
+
+.hero h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(2rem, 5.5vw, 3.8rem);
+  font-weight: 800; line-height: 1.08;
+  letter-spacing: -2px; margin-bottom: 18px;
+}
+.hero h1 .grad {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero p { color: var(--muted); font-size: 1.05rem; max-width: 500px; margin: 0 auto 32px; line-height: 1.65; }
+.hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 44px; }
+
+/* ── STATS ── */
+.stats {
+  display: flex; justify-content: center; gap: 48px;
+  margin-bottom: 56px; flex-wrap: wrap;
+}
+.stat { text-align: center; }
+.stat-val {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.9rem; font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.stat-label { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+
+/* ── APP CARD ── */
+.app-container { max-width: 920px; margin: 0 auto; padding: 0 20px 80px; }
+.app-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 22px; overflow: hidden;
+}
+.app-header {
+  background: var(--surface2); padding: 18px 26px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+.app-dot { width: 11px; height: 11px; border-radius: 50%; }
+.tab-bar { display: flex; gap: 4px; margin-left: auto; }
+.tab {
+  padding: 7px 15px; border-radius: 8px;
+  font-size: 0.8rem; font-weight: 600;
+  cursor: pointer; border: none;
+  font-family: 'Space Grotesk', sans-serif;
+  transition: all 0.2s; background: transparent; color: var(--muted);
+}
+.tab.active { background: rgba(168,85,247,0.18); color: var(--accent); }
+.tab:hover:not(.active) { color: var(--text); background: var(--surface3); }
+
+.app-body { padding: 28px; }
+
+/* ── FORM ── */
+.input-row {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 16px; margin-bottom: 16px;
+}
+.field label {
+  display: block; font-size: 0.76rem; font-weight: 600;
+  color: var(--muted); margin-bottom: 8px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.field input, .field select, .field textarea {
+  width: 100%; background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 15px; color: var(--text);
+  font-family: 'Inter', sans-serif; font-size: 0.93rem;
+  outline: none; transition: border-color 0.2s; -webkit-appearance: none;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color: var(--accent); box-shadow: 0 0 0 3px var(--glow);
+}
+.field select option { background: var(--surface2); }
+.field textarea { resize: vertical; min-height: 72px; line-height: 1.5; }
+
+.dur-group { display: flex; gap: 8px; }
+.dur-btn {
+  flex: 1; padding: 12px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 10px; color: var(--muted);
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700; font-size: 0.9rem;
+  cursor: pointer; transition: all 0.2s; text-align: center;
+}
+.dur-btn.active {
+  background: rgba(168,85,247,0.15);
+  border-color: var(--accent); color: var(--accent);
+}
+.dur-btn:hover:not(.active) { border-color: var(--muted); color: var(--text); }
+
+/* Voice & Language row */
+.voice-row {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px; margin-bottom: 16px;
+}
+
+/* ── GENERATE BTN ── */
+.generate-btn {
+  width: 100%; padding: 15px;
+  background: linear-gradient(135deg, var(--accent), #7c3aed);
+  color: white; border: none; border-radius: 12px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700; font-size: 1rem; cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 24px rgba(168,85,247,0.3);
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.generate-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(168,85,247,0.4); }
+.generate-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+/* ── LOADING ── */
+.loading-bar {
+  height: 3px; background: var(--surface2);
+  border-radius: 3px; overflow: hidden;
+  margin-bottom: 0; display: none; margin-top: 20px;
+}
+.loading-bar.active { display: block; }
+.loading-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+  border-radius: 3px; animation: barAnim 1.8s ease-in-out infinite;
+}
+@keyframes barAnim {
+  0% { width: 5%; margin-left: 0; }
+  50% { width: 60%; margin-left: 20%; }
+  100% { width: 5%; margin-left: 100%; }
+}
+
+.loading-steps {
+  display: none; margin-top: 20px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 14px; padding: 20px;
+}
+.loading-steps.active { display: block; }
+.step-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 0; font-size: 0.88rem; color: var(--muted);
+  transition: color 0.3s;
+}
+.step-item.done { color: var(--green); }
+.step-item.active-step { color: var(--text); }
+.step-dot {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--surface3); border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.65rem; flex-shrink: 0;
+  transition: all 0.3s;
+}
+.step-item.done .step-dot { background: var(--green); border-color: var(--green); color: white; }
+.step-item.active-step .step-dot { background: var(--accent); border-color: var(--accent); }
+
+/* ── RESULT ── */
+.result-section { display: none; }
+.result-section.visible { display: block; }
+.divider { height: 1px; background: var(--border); margin: 26px 0; }
+
+.result-header {
+  display: flex; align-items: center;
+  justify-content: space-between; margin-bottom: 18px;
+}
+.result-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700; font-size: 1rem;
+}
+.result-actions { display: flex; gap: 8px; }
+
+.action-btn {
+  padding: 7px 13px; background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 8px;
+  color: var(--muted); font-size: 0.78rem;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600; cursor: pointer; transition: all 0.2s;
+}
+.action-btn:hover { color: var(--text); border-color: var(--accent); }
+.action-btn.copied { color: var(--green); border-color: var(--green); }
+
+/* ── SCRIPT BLOCKS ── */
+.script-block {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 14px; overflow: hidden; margin-bottom: 12px;
+}
+.script-block-header {
+  padding: 11px 16px; background: rgba(168,85,247,0.05);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+.block-icon {
+  width: 26px; height: 26px; border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.85rem;
+}
+.block-label {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700; font-size: 0.82rem;
+  color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px;
+}
+.block-badge {
+  margin-left: auto; font-size: 0.68rem; color: var(--muted);
+  background: var(--surface); padding: 3px 8px;
+  border-radius: 6px; border: 1px solid var(--border);
+}
+.script-block-body { padding: 16px; }
+.script-text { color: var(--text); line-height: 1.75; font-size: 0.93rem; white-space: pre-wrap; }
+
+/* ── AUDIO PLAYER ── */
+.audio-section {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 14px; padding: 18px; margin-top: 16px; display: none;
+}
+.audio-section.visible { display: block; }
+.audio-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.audio-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700; font-size: 0.9rem;
+  display: flex; align-items: center; gap: 8px;
+}
+.audio-pro-badge {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: white; font-size: 0.6rem; font-weight: 700;
+  padding: 2px 7px; border-radius: 6px; letter-spacing: 1px;
+}
+
+.audio-waveform {
+  height: 52px; background: var(--surface3);
+  border-radius: 10px; margin-bottom: 14px;
+  display: flex; align-items: center;
+  justify-content: center; gap: 2px; overflow: hidden;
+  position: relative; cursor: pointer;
+}
+.wave-bar {
+  width: 3px; background: var(--accent); border-radius: 2px;
+  opacity: 0.6; transition: height 0.1s, opacity 0.1s;
+}
+.wave-bar.played { background: var(--accent2); opacity: 1; }
+
+.audio-controls {
+  display: flex; align-items: center; gap: 12px;
+}
+.play-btn {
+  width: 42px; height: 42px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #7c3aed);
+  border: none; color: white; font-size: 1rem;
+  cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 14px rgba(168,85,247,0.4); flex-shrink: 0;
+}
+.play-btn:hover { transform: scale(1.08); }
+
+.audio-info { flex: 1; }
+.audio-time { font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; }
+.audio-progress {
+  height: 4px; background: var(--surface3);
+  border-radius: 4px; overflow: hidden;
+}
+.audio-progress-fill {
+  height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 4px; width: 0%; transition: width 0.1s;
+}
+
+.voice-select-row {
+  display: flex; gap: 8px; margin-bottom: 14px;
+}
+.voice-chip {
+  padding: 6px 13px; border-radius: 20px;
+  border: 1px solid var(--border); background: var(--surface3);
+  color: var(--muted); font-size: 0.78rem; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+  font-family: 'Space Grotesk', sans-serif;
+}
+.voice-chip.active { border-color: var(--accent); color: var(--accent); background: rgba(168,85,247,0.1); }
+.voice-chip:hover:not(.active) { border-color: var(--muted); color: var(--text); }
+
+.tts-btn {
+  width: 100%; padding: 13px;
+  background: linear-gradient(135deg, #0ea5e9, #06b6d4);
+  color: white; border: none; border-radius: 10px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700; font-size: 0.9rem; cursor: pointer;
+  transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.tts-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(14,165,233,0.35); }
+.tts-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* ── HASHTAGS GRID ── */
+.hashtag-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.hashtag {
+  background: rgba(249,115,22,0.1);
+  border: 1px solid rgba(249,115,22,0.3);
+  color: var(--accent2); padding: 5px 13px;
+  border-radius: 20px; font-size: 0.83rem; font-weight: 500;
+  cursor: pointer; transition: all 0.2s;
+}
+.hashtag:hover { background: rgba(249,115,22,0.2); }
+.hashtag.copied-tag { border-color: var(--green); color: var(--green); background: rgba(34,197,94,0.1); }
+
+/* ── VISUAL TIPS ── */
+.visual-tip {
+  display: flex; gap: 12px; padding: 11px 14px;
+  background: var(--surface3); border: 1px solid var(--border);
+  border-radius: 10px; margin-bottom: 8px; align-items: flex-start;
+}
+.tip-num {
+  min-width: 24px; height: 24px;
+  background: rgba(168,85,247,0.2); color: var(--accent);
+  border-radius: 6px; display: flex; align-items: center;
+  justify-content: center; font-size: 0.72rem; font-weight: 700;
+  font-family: 'Space Grotesk', sans-serif;
+}
+.tip-text { font-size: 0.86rem; color: var(--muted); line-height: 1.55; padding-top: 2px; }
+
+/* ── SCORE VIRALITY ── */
+.score-bar {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 14px; padding: 18px; margin-top: 12px;
+}
+.score-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.score-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700; font-size: 0.88rem;
+}
+.score-num {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.5rem; font-weight: 800;
+  background: linear-gradient(135deg, var(--green), #84cc16);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.score-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.metric {
+  background: var(--surface3); border-radius: 10px; padding: 12px;
+}
+.metric-label { font-size: 0.73rem; color: var(--muted); margin-bottom: 6px; }
+.metric-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.metric-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+.metric-val { font-size: 0.78rem; font-weight: 600; color: var(--text); margin-top: 5px; }
+
+/* ── HISTORY TAB ── */
+.history-empty { text-align: center; padding: 50px 20px; color: var(--muted); }
+.history-empty-icon { font-size: 3rem; margin-bottom: 14px; }
+.history-empty-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+
+.history-item {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px; margin-bottom: 10px;
+  cursor: pointer; transition: border-color 0.2s;
+}
+.history-item:hover { border-color: var(--accent); }
+.history-item-header {
+  display: flex; align-items: flex-start;
+  justify-content: space-between; margin-bottom: 8px;
+}
+.history-item-topic {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700; font-size: 0.92rem;
+}
+.history-item-meta { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+.history-item-preview {
+  font-size: 0.83rem; color: var(--muted);
+  line-height: 1.5; display: -webkit-box;
+  -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.history-niche-tag {
+  font-size: 0.68rem; font-weight: 600; padding: 3px 8px;
+  border-radius: 6px; background: rgba(168,85,247,0.15); color: var(--accent);
+  white-space: nowrap; flex-shrink: 0;
+}
+.delete-hist {
+  background: none; border: none; color: var(--muted);
+  cursor: pointer; padding: 4px; font-size: 0.9rem;
+  transition: color 0.2s; margin-left: 8px;
+}
+.delete-hist:hover { color: var(--red); }
+
+/* ── HASHTAGS TAB ── */
+.hashtag-research {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+}
+.hashtag-cat {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px;
+}
+.hashtag-cat-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700; font-size: 0.82rem; margin-bottom: 12px;
+  color: var(--accent);
+}
+.hashtag-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.h-tag {
+  background: var(--surface3); border: 1px solid var(--border);
+  color: var(--muted); padding: 4px 10px; border-radius: 14px;
+  font-size: 0.78rem; cursor: pointer; transition: all 0.2s;
+}
+.h-tag:hover { border-color: var(--accent2); color: var(--accent2); }
+
+/* ── CALENDAR TAB ── */
+.calendar-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+}
+.cal-header {
+  font-size: 0.7rem; font-weight: 600; color: var(--muted);
+  text-align: center; text-transform: uppercase; padding-bottom: 8px;
+}
+.cal-day {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 6px; min-height: 60px;
+  font-size: 0.72rem; cursor: pointer; transition: border-color 0.2s;
+}
+.cal-day:hover { border-color: var(--accent); }
+.cal-day.has-content { border-color: rgba(168,85,247,0.4); }
+.cal-day-num { font-weight: 700; font-size: 0.8rem; margin-bottom: 4px; }
+.cal-day-topic { color: var(--muted); font-size: 0.65rem; line-height: 1.3; }
+.cal-day.today { background: rgba(168,85,247,0.08); border-color: var(--accent); }
+
+/* ── PRICING ── */
+.pricing-section {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 22px; padding: 44px 28px;
+  margin-top: 40px; text-align: center;
+}
+.pricing-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.6rem; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.5px;
+}
+.pricing-sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 32px; }
+.plans {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 16px; max-width: 740px; margin: 0 auto;
+}
+.plan {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 16px; padding: 26px 20px; position: relative;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.plan:hover { border-color: var(--accent); transform: translateY(-2px); }
+.plan.featured { border-color: var(--accent); background: rgba(168,85,247,0.05); }
+.plan-badge {
+  position: absolute; top: -11px; left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: white; font-size: 0.63rem; font-weight: 700;
+  padding: 3px 10px; border-radius: 10px; letter-spacing: 1px; white-space: nowrap;
+}
+.plan-name {
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+  font-size: 0.85rem; color: var(--muted); text-transform: uppercase;
+  letter-spacing: 1px; margin-bottom: 10px;
+}
+.plan-price {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 2.1rem; font-weight: 800; margin-bottom: 4px;
+}
+.plan-period { color: var(--muted); font-size: 0.78rem; margin-bottom: 20px; }
+.plan-features { list-style: none; text-align: left; margin-bottom: 20px; }
+.plan-features li {
+  font-size: 0.81rem; color: var(--muted);
+  padding: 5px 0; display: flex; align-items: center; gap: 8px;
+}
+.plan-features li::before { content: '✓'; color: var(--green); font-weight: 700; font-size: 0.72rem; }
+.btn-plan {
+  width: 100%; padding: 10px; border-radius: 10px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700; font-size: 0.85rem; cursor: pointer;
+  border: 1px solid var(--border); background: transparent;
+  color: var(--text); transition: all 0.2s;
+}
+.btn-plan:hover { border-color: var(--accent); color: var(--accent); }
+.plan.featured .btn-plan {
+  background: linear-gradient(135deg, var(--accent), #7c3aed);
+  border: none; color: white;
+  box-shadow: 0 4px 16px rgba(168,85,247,0.35);
+}
+
+/* ── TOASTS ── */
+.toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+.toast {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px 18px;
+  display: flex; align-items: center; gap: 12px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  animation: toastIn 0.3s ease; min-width: 260px;
+  font-size: 0.88rem;
+}
+.toast.out { animation: toastOut 0.3s ease forwards; }
+@keyframes toastIn { from { transform: translateX(100px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes toastOut { to { transform: translateX(100px); opacity: 0; } }
+.toast-icon { font-size: 1.2rem; }
+
+/* ── SPINNER ── */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner {
+  display: inline-block; width: 17px; height: 17px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: white; border-radius: 50%;
+  animation: spin 0.65s linear infinite;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 640px) {
+  .input-row, .voice-row { grid-template-columns: 1fr; }
+  .plans { grid-template-columns: 1fr; }
+  nav { padding: 12px 16px; }
+  .app-body { padding: 18px 14px; }
+  .hero { padding: 48px 16px 36px; }
+  .stats { gap: 22px; }
+  .hashtag-research { grid-template-columns: 1fr; }
+  .score-metrics { grid-template-columns: 1fr; }
+  .tab { padding: 6px 10px; font-size: 0.75rem; }
+  .calendar-grid { grid-template-columns: repeat(4, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <button class="close-modal" onclick="closeAuth()">✕</button>
+    <div class="modal-logo">
+      <div class="logo-big">ReelMind</div>
+      <p>Crée du contenu viral en 10 secondes</p>
+    </div>
+    <div class="modal-tabs">
+      <button class="modal-tab active" id="loginTab" onclick="switchAuthTab('login')">Connexion</button>
+      <button class="modal-tab" id="signupTab" onclick="switchAuthTab('signup')">Inscription</button>
+    </div>
+    <div id="loginForm">
+      <div class="modal-field">
+        <label>Email</label>
+        <input type="email" id="loginEmail" placeholder="toi@exemple.com" />
+      </div>
+      <div class="modal-field">
+        <label>Mot de passe</label>
+        <input type="password" id="loginPass" placeholder="••••••••" />
+      </div>
+      <button class="modal-btn" onclick="doLogin()">Se connecter</button>
+      <div class="modal-divider">ou</div>
+      <button class="social-btn" onclick="doSocialLogin('Google')">
+        <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.706A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.706V4.962H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.038l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.962L3.964 7.294C4.672 5.163 6.656 3.58 9 3.58z"/></svg>
+        Continuer avec Google
+      </button>
+      <button class="social-btn" onclick="doSocialLogin('TikTok')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.67a8.16 8.16 0 0 0 4.77 1.52V6.71a4.85 4.85 0 0 1-1-.02z"/></svg>
+        Continuer avec TikTok
+      </button>
+    </div>
+    <div id="signupForm" style="display:none;">
+      <div class="modal-field">
+        <label>Prénom</label>
+        <input type="text" id="signupName" placeholder="Mohamed" />
+      </div>
+      <div class="modal-field">
+        <label>Email</label>
+        <input type="email" id="signupEmail" placeholder="toi@exemple.com" />
+      </div>
+      <div class="modal-field">
+        <label>Mot de passe</label>
+        <input type="password" id="signupPass" placeholder="Min. 8 caractères" />
+      </div>
+      <button class="modal-btn" onclick="doSignup()">Créer mon compte gratuit</button>
+      <div class="modal-divider">ou</div>
+      <button class="social-btn" onclick="doSocialLogin('Google')">
+        <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.706A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.706V4.962H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.038l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.962L3.964 7.294C4.672 5.163 6.656 3.58 9 3.58z"/></svg>
+        Continuer avec Google
+      </button>
+    </div>
+    <div class="modal-footer" id="authFooter">
+      Pas encore de compte ? <span onclick="switchAuthTab('signup')">Créer un compte</span>
+    </div>
+  </div>
+</div>
+
+<!-- UPGRADE MODAL -->
+<div class="modal-overlay hidden" id="upgradeModal">
+  <div class="upgrade-modal">
+    <button class="close-modal" onclick="closeUpgrade()">✕</button>
+    <div class="upgrade-icon">⚡</div>
+    <div class="upgrade-title">Passe au Pro</div>
+    <div class="upgrade-sub">Tu as utilisé tes 5 scripts gratuits ce mois-ci.<br>Passe au Pro pour une création illimitée.</div>
+    <div class="upgrade-features">
+      <div class="upgrade-feat">
+        <span class="upgrade-feat-icon">♾️</span>
+        <div class="upgrade-feat-name">Scripts illimités</div>
+        <div class="upgrade-feat-desc">Génère autant que tu veux</div>
+      </div>
+      <div class="upgrade-feat">
+        <span class="upgrade-feat-icon">🎙️</span>
+        <div class="upgrade-feat-name">Voix off IA</div>
+        <div class="upgrade-feat-desc">10 voix différentes</div>
+      </div>
+      <div class="upgrade-feat">
+        <span class="upgrade-feat-icon">📅</span>
+        <div class="upgrade-feat-name">Calendrier 30j</div>
+        <div class="upgrade-feat-desc">Plan de contenu auto</div>
+      </div>
+      <div class="upgrade-feat">
+        <span class="upgrade-feat-icon">🔥</span>
+        <div class="upgrade-feat-name">Hashtags premium</div>
+        <div class="upgrade-feat-desc">Base de données viraux</div>
+      </div>
+    </div>
+    <div class="upgrade-price">19$</div>
+    <div class="upgrade-period">/ mois · Annule quand tu veux</div>
+    <button class="btn-upgrade" onclick="doUpgrade()">🚀 Passer au Pro maintenant</button>
+    <button class="btn-cancel-upgrade" onclick="closeUpgrade()">Non merci, rester sur Free</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div>
+    <span class="logo">ReelMind</span>
+    <span class="nav-badge">IA</span>
+  </div>
+  <div class="nav-right" id="navRight">
+    <button class="btn btn-ghost" onclick="openAuth()">Connexion</button>
+    <button class="btn btn-primary" onclick="openAuth('signup')">Essai gratuit</button>
+  </div>
+  <div class="nav-right hidden" id="navUser">
+    <div class="credits-badge" onclick="openUpgrade()">
+      ⚡ <span class="credits-num" id="creditsNum">3</span> crédits
+    </div>
+    <div class="user-avatar" title="Mon compte" onclick="doLogout()">👤</div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag">
+    <span class="pulse"></span>
+    IA Active · 50K+ scripts générés
+  </div>
+  <h1>Crée du contenu <span class="grad">viral</span><br>en 10 secondes</h1>
+  <p>Scripts TikTok & Reels générés par IA + voix off automatique. Hook percutant, hashtags optimisés. Poste chaque jour sans effort.</p>
+  <div class="hero-btns">
+    <button class="btn btn-primary" onclick="scrollToApp()">🚀 Générer mon script</button>
+    <button class="btn btn-ghost">Voir une démo ▶</button>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="stat"><div class="stat-val">50K+</div><div class="stat-label">Scripts générés</div></div>
+  <div class="stat"><div class="stat-val">12M+</div><div class="stat-label">Vues générées</div></div>
+  <div class="stat"><div class="stat-val">4.9★</div><div class="stat-label">Note moyenne</div></div>
+  <div class="stat"><div class="stat-val">10s</div><div class="stat-label">Génération</div></div>
+</div>
+
+<!-- APP -->
+<div class="app-container" id="app">
+  <div class="app-card">
+    <div class="app-header">
+      <div class="app-dot" style="background:#ff5f57"></div>
+      <div class="app-dot" style="background:#febc2e"></div>
+      <div class="app-dot" style="background:#28c840"></div>
+      <div class="tab-bar">
+        <button class="tab active" onclick="switchTab(this,'generator')">✍️ Script</button>
+        <button class="tab" onclick="switchTab(this,'hashtags')">🔥 Hashtags</button>
+        <button class="tab" onclick="switchTab(this,'calendar')">📅 Calendrier</button>
+        <button class="tab" onclick="switchTab(this,'history')">🕐 Historique</button>
+      </div>
+    </div>
+
+    <div class="app-body">
+
+      <!-- GENERATOR -->
+      <div id="tab-generator">
+        <div class="input-row">
+          <div class="field">
+            <label>🎯 Thème / Sujet</label>
+            <input type="text" id="topic" placeholder="ex: gagner de l'argent en ligne..." />
+          </div>
+          <div class="field">
+            <label>📱 Niche</label>
+            <select id="niche">
+              <option value="finance">💰 Finance & Business</option>
+              <option value="fitness">💪 Fitness & Santé</option>
+              <option value="food">🍕 Cuisine & Food</option>
+              <option value="tech">⚡ Tech & IA</option>
+              <option value="lifestyle">✨ Lifestyle</option>
+              <option value="education">📚 Éducation</option>
+              <option value="motivation">🔥 Motivation</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="input-row" style="margin-bottom:16px;">
+          <div class="field">
+            <label>⏱️ Durée</label>
+            <div class="dur-group">
+              <div class="dur-btn active" onclick="selectDur(this,'15')">15s</div>
+              <div class="dur-btn" onclick="selectDur(this,'30')">30s</div>
+              <div class="dur-btn" onclick="selectDur(this,'60')">60s</div>
+            </div>
+          </div>
+          <div class="field">
+            <label>🎭 Ton</label>
+            <select id="tone">
+              <option value="energique">⚡ Énergique & Urgent</option>
+              <option value="educatif">📖 Éducatif & Clair</option>
+              <option value="storytelling">❤️ Storytelling</option>
+              <option value="choc">😱 Choc & Surprise</option>
+              <option value="humour">😂 Humour</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="voice-row">
+          <div class="field">
+            <label>🌍 Langue</label>
+            <select id="lang">
+              <option value="fr">🇫🇷 Français</option>
+              <option value="en">🇬🇧 English</option>
+              <option value="ar">🇸🇦 العربية</option>
+              <option value="es">🇪🇸 Español</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>🎙️ Voix off</label>
+            <select id="voiceStyle">
+              <option value="masculine">🧔 Masculine</option>
+              <option value="feminine">👩 Féminine</option>
+              <option value="energetic">🔥 Énergique</option>
+              <option value="calm">😌 Calme</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>🎵 Ambiance</label>
+            <select id="vibe">
+              <option value="motivant">🚀 Motivant</option>
+              <option value="informatif">📊 Informatif</option>
+              <option value="divertissant">🎉 Divertissant</option>
+              <option value="emotionnel">❤️ Émotionnel</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:20px;">
+          <label>💡 Contexte additionnel (optionnel)</label>
+          <textarea id="context" placeholder="Ton audience cible, un angle particulier, des infos spécifiques..."></textarea>
+        </div>
+
+        <button class="generate-btn" id="genBtn" onclick="generateScript()">
+          <span id="btnIcon">⚡</span>
+          <span id="btnText">Générer mon script viral</span>
+        </button>
+
+        <div class="loading-bar" id="loadingBar"><div class="loading-fill"></div></div>
+
+        <div class="loading-steps" id="loadingSteps">
+          <div class="step-item" id="step1"><div class="step-dot">1</div>Analyse du sujet et des tendances</div>
+          <div class="step-item" id="step2"><div class="step-dot">2</div>Création du hook percutant</div>
+          <div class="step-item" id="step3"><div class="step-dot">3</div>Génération du script complet</div>
+          <div class="step-item" id="step4"><div class="step-dot">4</div>Optimisation des hashtags</div>
+        </div>
+
+        <div class="result-section" id="resultSection">
+          <div class="divider"></div>
+
+          <div class="result-header">
+            <div class="result-title">📄 Script Viral Généré</div>
+            <div class="result-actions">
+              <button class="action-btn" id="copyBtn" onclick="copyScript()">📋 Copier</button>
+              <button class="action-btn" onclick="downloadScript()">💾 Télécharger</button>
+              <button class="action-btn" onclick="generateScript()">🔄 Régénérer</button>
+            </div>
+          </div>
+
+          <div class="script-block">
+            <div class="script-block-header">
+              <div class="block-icon" style="background:rgba(239,68,68,0.2)">🎣</div>
+              <div class="block-label">Hook</div>
+              <div class="block-badge">0 – 3 sec</div>
+            </div>
+            <div class="script-block-body"><div class="script-text" id="hookText"></div></div>
+          </div>
+
+          <div class="script-block">
+            <div class="script-block-header">
+              <div class="block-icon" style="background:rgba(168,85,247,0.2)">📝</div>
+              <div class="block-label">Contenu</div>
+              <div class="block-badge" id="bodyDur"></div>
+            </div>
+            <div class="script-block-body"><div class="script-text" id="bodyText"></div></div>
+          </div>
+
+          <div class="script-block">
+            <div class="script-block-header">
+              <div class="block-icon" style="background:rgba(249,115,22,0.2)">🎯</div>
+              <div class="block-label">Call to Action</div>
+              <div class="block-badge">Fin</div>
+            </div>
+            <div class="script-block-body"><div class="script-text" id="ctaText"></div></div>
+          </div>
+
+          <!-- SCORE VIRALITÉ -->
+          <div class="score-bar" id="scoreBar">
+            <div class="score-header">
+              <div class="score-title">📊 Score de Viralité</div>
+              <div class="score-num" id="scoreNum">87/100</div>
+            </div>
+            <div class="score-metrics" id="scoreMetrics"></div>
+          </div>
+
+          <!-- VOIX OFF -->
+          <div class="audio-section" id="audioSection">
+            <div class="audio-header">
+              <div class="audio-title">🎙️ Voix Off IA <span class="audio-pro-badge">PRO</span></div>
+              <button class="action-btn" onclick="downloadAudio()">💾 MP3</button>
+            </div>
+            <div style="font-size:0.78rem;color:var(--muted);margin-bottom:12px;">Choisir la voix :</div>
+            <div class="voice-select-row" id="voiceChips"></div>
+            <button class="tts-btn" id="ttsBtn" onclick="generateTTS()">
+              <span id="ttsBtnIcon">🎙️</span>
+              <span id="ttsBtnText">Générer la voix off</span>
+            </button>
+            <div id="audioPlayerWrap" style="display:none;margin-top:14px;">
+              <div class="audio-waveform" id="waveform" onclick="togglePlay()"></div>
+              <div class="audio-controls">
+                <button class="play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+                <div class="audio-info">
+                  <div class="audio-time" id="audioTime">0:00 / 0:00</div>
+                  <div class="audio-progress"><div class="audio-progress-fill" id="progressFill"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VISUELS -->
+          <div style="margin-top:18px;">
+            <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.88rem;margin-bottom:10px;">🎬 Suggestions Visuelles</div>
+            <div id="visualTips"></div>
+          </div>
+
+          <!-- HASHTAGS -->
+          <div style="margin-top:18px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:0.88rem;">🔥 Hashtags</div>
+              <button class="action-btn" onclick="copyAllHashtags()">Tout copier</button>
+            </div>
+            <div class="hashtag-grid" id="hashtagsResult"></div>
+          </div>
+
+          <div style="height:8px;"></div>
+        </div>
+      </div>
+
+      <!-- HASHTAGS TAB -->
+      <div id="tab-hashtags" style="display:none;">
+        <div style="margin-bottom:20px;">
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1rem;margin-bottom:6px;">🔥 Hashtags Viraux par Niche</div>
+          <div style="color:var(--muted);font-size:0.85rem;">Clique pour copier · Utilise-les dans ta bio ou ta légende</div>
+        </div>
+        <div class="hashtag-research" id="hashtagResearch"></div>
+      </div>
+
+      <!-- CALENDAR TAB -->
+      <div id="tab-calendar" style="display:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+          <div>
+            <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1rem;margin-bottom:4px;">📅 Calendrier de Contenu</div>
+            <div style="color:var(--muted);font-size:0.83rem;">Plan de 30 jours auto-généré</div>
+          </div>
+          <button class="btn btn-primary" style="font-size:0.82rem;padding:8px 16px;" onclick="generateCalendar()">🔄 Générer le plan</button>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </div>
+
+      <!-- HISTORY TAB -->
+      <div id="tab-history" style="display:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1rem;">🕐 Mes Scripts</div>
+          <button class="action-btn" onclick="clearHistory()">🗑️ Tout effacer</button>
+        </div>
+        <div id="historyList"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PRICING -->
+  <div class="pricing-section">
+    <div class="pricing-title">Simple & Transparent</div>
+    <div class="pricing-sub">Commence gratuitement, scale quand tu veux.</div>
+    <div class="plans">
+      <div class="plan">
+        <div class="plan-name">Free</div>
+        <div class="plan-price">0$</div>
+        <div class="plan-period">pour toujours</div>
+        <ul class="plan-features">
+          <li>5 scripts / mois</li>
+          <li>Tous les tons</li>
+          <li>Hashtags basiques</li>
+          <li>Score de viralité</li>
+        </ul>
+        <button class="btn-plan" onclick="openAuth()">Commencer</button>
+      </div>
+      <div class="plan featured">
+        <div class="plan-badge">⚡ POPULAIRE</div>
+        <div class="plan-name">Pro</div>
+        <div class="plan-price">19$</div>
+        <div class="plan-period">/ mois</div>
+        <ul class="plan-features">
+          <li>Scripts illimités</li>
+          <li>Voix off IA (10 voix)</li>
+          <li>Hashtags premium</li>
+          <li>Calendrier 30 jours</li>
+          <li>Export MP3 & TXT</li>
+        </ul>
+        <button class="btn-plan" onclick="openUpgrade()">Choisir Pro</button>
+      </div>
+      <div class="plan">
+        <div class="plan-name">Agency</div>
+        <div class="plan-price">79$</div>
+        <div class="plan-period">/ mois</div>
+        <ul class="plan-features">
+          <li>Tout le Pro</li>
+          <li>Multi-comptes (10)</li>
+          <li>Marque blanche</li>
+          <li>API access</li>
+          <li>Support prioritaire</li>
+        </ul>
+        <button class="btn-plan">Contacter</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let selectedDuration = '15';
+let generatedScript = '';
+let generatedHashtags = [];
+let isLoggedIn = false;
+let isPro = false;
+let credits = 5;
+let history = JSON.parse(localStorage.getItem('rm_history') || '[]');
+let audioEl = null;
+let isPlaying = false;
+let waveInterval = null;
+let selectedVoice = 'masculine';
+
+const VOICES = [
+  { id: 'masculine', label: '🧔 Alex' },
+  { id: 'feminine', label: '👩 Sofia' },
+  { id: 'energetic', label: '🔥 Max' },
+  { id: 'calm', label: '😌 Luna' },
+];
+
+const HASHTAG_DB = {
+  finance: ['business','argent','investissement','trading','entrepreneur','richesse','liberte','revenus','crypto','bourse'],
+  fitness: ['fitness','sport','musculation','sante','workout','motivation','corps','regime','running','cardio'],
+  food: ['cuisine','recette','food','manger','chef','gastronomie','cooking','foodie','healthy','veggie'],
+  tech: ['technologie','ia','innovation','startup','code','digital','futur','intelligence','robot','app'],
+  lifestyle: ['lifestyle','vie','bonheur','minimalisme','voyage','luxe','style','mode','beaute','routine'],
+  education: ['apprendre','formation','cours','savoir','etudes','conseils','astuces','tips','skills','growth'],
+  motivation: ['motivation','succes','mindset','discipline','objectifs','perseverance','winner','positif','challenge','hustle']
+};
+
+// ══════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════
+function openAuth(tab = 'login') {
+  document.getElementById('authModal').classList.remove('hidden');
+  switchAuthTab(tab);
+}
+function closeAuth() { document.getElementById('authModal').classList.add('hidden'); }
+
+function switchAuthTab(tab) {
+  document.getElementById('loginTab').classList.toggle('active', tab === 'login');
+  document.getElementById('signupTab').classList.toggle('active', tab === 'signup');
+  document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('signupForm').style.display = tab === 'signup' ? 'block' : 'none';
+  document.getElementById('authFooter').innerHTML = tab === 'login'
+    ? 'Pas encore de compte ? <span onclick="switchAuthTab(\'signup\')">Créer un compte</span>'
+    : 'Déjà un compte ? <span onclick="switchAuthTab(\'login\')">Se connecter</span>';
+}
+
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  if (!email) { showToast('⚠️', 'Entre ton email'); return; }
+  loginSuccess(email.split('@')[0]);
+}
+
+function doSignup() {
+  const name = document.getElementById('signupName').value.trim() || 'Créateur';
+  loginSuccess(name);
+}
+
+function doSocialLogin(provider) {
+  loginSuccess('Créateur');
+  showToast('✅', `Connecté via ${provider}`);
+}
+
+function loginSuccess(name) {
+  isLoggedIn = true;
+  closeAuth();
+  document.getElementById('navRight').classList.add('hidden');
+  document.getElementById('navUser').classList.remove('hidden');
+  updateCredits();
+  showToast('🎉', `Bienvenue ${name} ! Tu as ${credits} scripts gratuits.`);
+}
+
+function doLogout() {
+  isLoggedIn = false;
+  isPro = false;
+  credits = 5;
+  document.getElementById('navRight').classList.remove('hidden');
+  document.getElementById('navUser').classList.add('hidden');
+  showToast('👋', 'Déconnecté');
+}
+
+function updateCredits() {
+  document.getElementById('creditsNum').textContent = isPro ? '∞' : credits;
+}
+
+// ══════════════════════════════════════════
+// UPGRADE
+// ══════════════════════════════════════════
+function openUpgrade() { document.getElementById('upgradeModal').classList.remove('hidden'); }
+function closeUpgrade() { document.getElementById('upgradeModal').classList.add('hidden'); }
+function doUpgrade() {
+  isPro = true;
+  closeUpgrade();
+  updateCredits();
+  showToast('🎉', 'Bienvenue dans le Pro ! Accès illimité activé.');
+  document.getElementById('audioSection').classList.add('visible');
+}
+
+// ══════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════
+function switchTab(el, tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('[id^="tab-"]').forEach(t => t.style.display = 'none');
+  document.getElementById('tab-' + tab).style.display = 'block';
+  if (tab === 'hashtags') renderHashtagResearch();
+  if (tab === 'calendar') renderCalendar();
+  if (tab === 'history') renderHistory();
+}
+
+function selectDur(el, dur) {
+  document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  selectedDuration = dur;
+}
+
+function scrollToApp() {
+  document.getElementById('app').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ══════════════════════════════════════════
+// GENERATE SCRIPT
+// ══════════════════════════════════════════
+async function generateScript() {
+  const topic = document.getElementById('topic').value.trim();
+  if (!topic) {
+    const inp = document.getElementById('topic');
+    inp.style.borderColor = '#ef4444';
+    inp.focus();
+    setTimeout(() => inp.style.borderColor = '', 2000);
+    showToast('⚠️', 'Entre un sujet pour générer le script');
+    return;
+  }
+
+  if (isLoggedIn && !isPro && credits <= 0) { openUpgrade(); return; }
+
+  const btn = document.getElementById('genBtn');
+  btn.disabled = true;
+  document.getElementById('btnIcon').innerHTML = '<span class="spinner"></span>';
+  document.getElementById('btnText').textContent = 'Génération en cours...';
+  document.getElementById('loadingBar').classList.add('active');
+  document.getElementById('resultSection').classList.remove('visible');
+  document.getElementById('audioPlayerWrap').style.display = 'none';
+
+  // Animate steps
+  const steps = ['step1','step2','step3','step4'];
+  steps.forEach(s => { const el = document.getElementById(s); el.className = 'step-item'; el.querySelector('.step-dot').innerHTML = s.replace('step',''); });
+  document.getElementById('loadingSteps').classList.add('active');
+
+  let stepIdx = 0;
+  const stepInterval = setInterval(() => {
+    if (stepIdx > 0) {
+      const prev = document.getElementById(steps[stepIdx-1]);
+      prev.classList.remove('active-step'); prev.classList.add('done');
+      prev.querySelector('.step-dot').textContent = '✓';
+    }
+    if (stepIdx < steps.length) {
+      document.getElementById(steps[stepIdx]).classList.add('active-step');
+      stepIdx++;
+    } else { clearInterval(stepInterval); }
+  }, 600);
+
+  const niches = {finance:'Finance & Business',fitness:'Fitness & Santé',food:'Cuisine & Food',tech:'Tech & IA',lifestyle:'Lifestyle',education:'Éducation',motivation:'Motivation'};
+  const tones = {energique:'énergique et urgent',educatif:'éducatif et clair',storytelling:'storytelling émotionnel',choc:'choc et surprise',humour:'humoristique'};
+  const langs = {fr:'français',en:'anglais',ar:'arabe',es:'espagnol'};
+
+  const niche = document.getElementById('niche').value;
+  const tone = document.getElementById('tone').value;
+  const lang = document.getElementById('lang').value;
+  const context = document.getElementById('context').value.trim();
+
+  const prompt = `Tu es un expert en création de contenu viral TikTok/Instagram Reels.
+Crée un script de ${selectedDuration} secondes sur : "${topic}"
+Niche : ${niches[niche]} | Ton : ${tones[tone]} | Langue : ${langs[lang]}
+${context ? `Contexte : ${context}` : ''}
+
+Réponds UNIQUEMENT en JSON valide, aucun texte avant ou après :
+{
+  "hook": "hook très percutant 3 secondes max, arrête le scroll",
+  "body": "contenu principal ${selectedDuration==='15'?'court et punchy (2-3 points)':selectedDuration==='30'?'concis 4-5 points':'détaillé 5-7 points'}",
+  "cta": "call to action fort et précis",
+  "visual_tips": ["conseil visuel 1","conseil visuel 2","conseil visuel 3"],
+  "hashtags": ["h1","h2","h3","h4","h5","h6","h7","h8","h9","h10"],
+  "virality_score": 85,
+  "metrics": {"hook_force": 90, "engagement": 82, "retention": 78, "cta_power": 88}
+}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    clearInterval(stepInterval);
+    steps.forEach(s => {
+      const el = document.getElementById(s);
+      el.classList.remove('active-step'); el.classList.add('done');
+      el.querySelector('.step-dot').textContent = '✓';
+    });
+
+    const data = await res.json();
+    const raw = data.content?.[0]?.text || '';
+    const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
+    renderResult(parsed, topic, niche);
+
+  } catch (e) {
+    clearInterval(stepInterval);
+    // Fallback
+    renderResult({
+      hook: `⛔ ${topic} : 99% des gens ne savent pas ça (regarde jusqu'à la fin)`,
+      body: `Voici ce que personne ne te dit sur ${topic}...\n\n🔑 Point 1 : La majorité des gens font cette erreur fatale dès le départ.\n\n💡 Point 2 : La vraie méthode que les pros utilisent et ne partagent jamais.\n\n🚀 Point 3 : Ce que tu dois faire MAINTENANT pour changer tes résultats.`,
+      cta: `Follow pour plus de tips exclusifs 🔥 Commente "MÉTHODE" si tu veux la stratégie complète !`,
+      visual_tips: ['Plan rapproché face caméra pour le hook – regard direct', 'Texte animé à l\'écran pour chaque point clé', 'Musique tendance TikTok en fond à 15% de volume'],
+      hashtags: ['pourtoi','viral','fyp','astuce','conseils','tips','france','apprendresurtiktok','contenu','createur'],
+      virality_score: 82,
+      metrics: { hook_force: 88, engagement: 79, retention: 75, cta_power: 85 }
+    }, topic, niche);
+  } finally {
+    btn.disabled = false;
+    document.getElementById('btnIcon').textContent = '⚡';
+    document.getElementById('btnText').textContent = 'Générer mon script viral';
+    document.getElementById('loadingBar').classList.remove('active');
+    document.getElementById('loadingSteps').classList.remove('active');
+  }
+}
+
+function renderResult(data, topic, niche) {
+  document.getElementById('hookText').textContent = data.hook;
+  document.getElementById('bodyText').textContent = data.body;
+  document.getElementById('ctaText').textContent = data.cta;
+  document.getElementById('bodyDur').textContent = `3 – ${parseInt(selectedDuration)-3} sec`;
+
+  // Score
+  document.getElementById('scoreNum').textContent = `${data.virality_score}/100`;
+  const metricsEl = document.getElementById('scoreMetrics');
+  const metricLabels = { hook_force: 'Force du Hook', engagement: 'Engagement', retention: 'Rétention', cta_power: 'Pouvoir CTA' };
+  metricsEl.innerHTML = '';
+  Object.entries(data.metrics || {}).forEach(([k, v]) => {
+    metricsEl.innerHTML += `<div class="metric"><div class="metric-label">${metricLabels[k]||k}</div><div class="metric-bar"><div class="metric-fill" style="width:${v}%"></div></div><div class="metric-val">${v}/100</div></div>`;
+  });
+
+  // Visual tips
+  const vt = document.getElementById('visualTips');
+  vt.innerHTML = '';
+  (data.visual_tips || []).forEach((tip, i) => {
+    vt.innerHTML += `<div class="visual-tip"><div class="tip-num">${i+1}</div><div class="tip-text">${tip}</div></div>`;
+  });
+
+  // Hashtags
+  generatedHashtags = data.hashtags || [];
+  const hg = document.getElementById('hashtagsResult');
+  hg.innerHTML = '';
+  generatedHashtags.forEach(h => {
+    const tag = h.startsWith('#') ? h : '#' + h;
+    hg.innerHTML += `<span class="hashtag" onclick="copyHashtag(this,'${tag}')">${tag}</span>`;
+  });
+
+  // Voice chips
+  const vc = document.getElementById('voiceChips');
+  vc.innerHTML = '';
+  VOICES.forEach(v => {
+    vc.innerHTML += `<div class="voice-chip ${v.id===selectedVoice?'active':''}" onclick="selectVoice(this,'${v.id}')">${v.label}</div>`;
+  });
+
+  generatedScript = `🎣 HOOK:\n${data.hook}\n\n📝 CONTENU:\n${data.body}\n\n🎯 CTA:\n${data.cta}`;
+
+  // Show audio for Pro
+  if (isPro) document.getElementById('audioSection').classList.add('visible');
+  else document.getElementById('audioSection').classList.remove('visible');
+
+  document.getElementById('resultSection').classList.add('visible');
+  document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // Save to history
+  if (isLoggedIn && !isPro) credits--;
+  if (isLoggedIn) updateCredits();
+  saveToHistory({ topic, niche, hook: data.hook, body: data.body, cta: data.cta, hashtags: generatedHashtags, date: new Date().toISOString() });
+  showToast('✅', 'Script généré avec succès !');
+}
+
+// ══════════════════════════════════════════
+// COPY / DOWNLOAD
+// ══════════════════════════════════════════
+function copyScript() {
+  if (!generatedScript) return;
+  navigator.clipboard.writeText(generatedScript).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✅ Copié !'; btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '📋 Copier'; btn.classList.remove('copied'); }, 2000);
+    showToast('📋', 'Script copié dans le presse-papiers');
+  });
+}
+
+function copyAllHashtags() {
+  if (!generatedHashtags.length) return;
+  const text = generatedHashtags.map(h => h.startsWith('#') ? h : '#'+h).join(' ');
+  navigator.clipboard.writeText(text).then(() => showToast('🔥', 'Hashtags copiés !'));
+}
+
+function copyHashtag(el, tag) {
+  navigator.clipboard.writeText(tag).then(() => {
+    el.classList.add('copied-tag');
+    setTimeout(() => el.classList.remove('copied-tag'), 1200);
+  });
+}
+
+function downloadScript() {
+  if (!generatedScript) return;
+  const blob = new Blob([generatedScript + '\n\n#️⃣ HASHTAGS:\n' + generatedHashtags.map(h=>'#'+h).join(' ')], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'reelmind-script.txt'; a.click();
+  showToast('💾', 'Script téléchargé !');
+}
+
+function downloadAudio() {
+  if (!isPro) { openUpgrade(); return; }
+  showToast('💾', 'Export MP3 disponible en Pro');
+}
+
+// ══════════════════════════════════════════
+// TTS (simulé)
+// ══════════════════════════════════════════
+function selectVoice(el, id) {
+  document.querySelectorAll('.voice-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active'); selectedVoice = id;
+}
+
+async function generateTTS() {
+  if (!isPro) { openUpgrade(); return; }
+  if (!generatedScript) { showToast('⚠️', 'Génère un script d\'abord'); return; }
+
+  const btn = document.getElementById('ttsBtn');
+  btn.disabled = true;
+  document.getElementById('ttsBtnIcon').innerHTML = '<span class="spinner"></span>';
+  document.getElementById('ttsBtnText').textContent = 'Génération voix off...';
+
+  // Simulate TTS generation
+  await new Promise(r => setTimeout(r, 2200));
+
+  btn.disabled = false;
+  document.getElementById('ttsBtnIcon').textContent = '🎙️';
+  document.getElementById('ttsBtnText').textContent = 'Régénérer la voix';
+
+  // Show fake player
+  renderFakeAudioPlayer();
+  showToast('🎙️', 'Voix off générée !');
+}
+
+function renderFakeAudioPlayer() {
+  const wrap = document.getElementById('audioPlayerWrap');
+  wrap.style.display = 'block';
+  const waveform = document.getElementById('waveform');
+  waveform.innerHTML = '';
+  const bars = 60;
+  for (let i = 0; i < bars; i++) {
+    const h = 8 + Math.random() * 36;
+    waveform.innerHTML += `<div class="wave-bar" style="height:${h}px"></div>`;
+  }
+  document.getElementById('audioTime').textContent = `0:00 / 0:${selectedDuration}`;
+}
+
+function togglePlay() {
+  if (!document.getElementById('audioPlayerWrap').style.display || document.getElementById('audioPlayerWrap').style.display === 'none') return;
+  isPlaying = !isPlaying;
+  document.getElementById('playBtn').textContent = isPlaying ? '⏸' : '▶';
+
+  if (isPlaying) {
+    let progress = 0;
+    const total = parseInt(selectedDuration);
+    waveInterval = setInterval(() => {
+      progress += 0.5;
+      if (progress >= total) { progress = total; isPlaying = false; document.getElementById('playBtn').textContent = '▶'; clearInterval(waveInterval); }
+      const pct = (progress / total) * 100;
+      document.getElementById('progressFill').style.width = pct + '%';
+      const secs = Math.floor(progress);
+      document.getElementById('audioTime').textContent = `0:${String(secs).padStart(2,'0')} / 0:${selectedDuration}`;
+      const bars = document.querySelectorAll('.wave-bar');
+      const playedIdx = Math.floor((pct / 100) * bars.length);
+      bars.forEach((b, i) => b.classList.toggle('played', i < playedIdx));
+    }, 500);
+  } else {
+    clearInterval(waveInterval);
+  }
+}
+
+// ══════════════════════════════════════════
+// HISTORY
+// ══════════════════════════════════════════
+function saveToHistory(item) {
+  history.unshift(item);
+  if (history.length > 20) history = history.slice(0, 20);
+  localStorage.setItem('rm_history', JSON.stringify(history));
+}
+
+function renderHistory() {
+  const el = document.getElementById('historyList');
+  if (!history.length) {
+    el.innerHTML = `<div class="history-empty"><div class="history-empty-icon">📭</div><div class="history-empty-title">Aucun script encore</div><div style="font-size:0.85rem;">Génère ton premier script pour le retrouver ici.</div></div>`;
+    return;
+  }
+  el.innerHTML = history.map((h, i) => `
+    <div class="history-item" onclick="loadHistory(${i})">
+      <div class="history-item-header">
+        <div>
+          <div class="history-item-topic">${h.topic}</div>
+          <div class="history-item-meta">${new Date(h.date).toLocaleDateString('fr-FR', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="history-niche-tag">${h.niche}</span>
+          <button class="delete-hist" onclick="event.stopPropagation();deleteHistory(${i})">🗑️</button>
+        </div>
+      </div>
+      <div class="history-item-preview">${h.hook}</div>
+    </div>`).join('');
+}
+
+function loadHistory(idx) {
+  const h = history[idx];
+  document.getElementById('topic').value = h.topic;
+  document.getElementById('niche').value = h.niche;
+  switchTab(document.querySelectorAll('.tab')[0], 'generator');
+  document.getElementById('hookText').textContent = h.hook;
+  document.getElementById('bodyText').textContent = h.body;
+  document.getElementById('ctaText').textContent = h.cta;
+  generatedScript = `🎣 HOOK:\n${h.hook}\n\n📝 CONTENU:\n${h.body}\n\n🎯 CTA:\n${h.cta}`;
+  generatedHashtags = h.hashtags || [];
+  const hg = document.getElementById('hashtagsResult');
+  hg.innerHTML = '';
+  generatedHashtags.forEach(tag => {
+    const t = tag.startsWith('#') ? tag : '#'+tag;
+    hg.innerHTML += `<span class="hashtag" onclick="copyHashtag(this,'${t}')">${t}</span>`;
+  });
+  document.getElementById('resultSection').classList.add('visible');
+  document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+  showToast('📂', 'Script chargé depuis l\'historique');
+}
+
+function deleteHistory(idx) {
+  history.splice(idx, 1);
+  localStorage.setItem('rm_history', JSON.stringify(history));
+  renderHistory();
+}
+
+function clearHistory() {
+  if (!history.length) return;
+  history = [];
+  localStorage.setItem('rm_history', JSON.stringify(history));
+  renderHistory();
+  showToast('🗑️', 'Historique effacé');
+}
+
+// ══════════════════════════════════════════
+// HASHTAGS TAB
+// ══════════════════════════════════════════
+function renderHashtagResearch() {
+  const el = document.getElementById('hashtagResearch');
+  const categories = [
+    { key: 'finance', label: '💰 Finance', color: '#22c55e' },
+    { key: 'fitness', label: '💪 Fitness', color: '#f97316' },
+    { key: 'tech', label: '⚡ Tech', color: '#06b6d4' },
+    { key: 'motivation', label: '🔥 Motivation', color: '#a855f7' },
+    { key: 'lifestyle', label: '✨ Lifestyle', color: '#ec4899' },
+    { key: 'education', label: '📚 Éducation', color: '#eab308' },
+  ];
+  el.innerHTML = categories.map(c => `
+    <div class="hashtag-cat">
+      <div class="hashtag-cat-title" style="color:${c.color}">${c.label}</div>
+      <div class="hashtag-list">
+        ${(HASHTAG_DB[c.key]||[]).map(h => `<div class="h-tag" onclick="copyHashtag(this,'#${h}')">#${h}</div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════
+// CALENDAR
+// ══════════════════════════════════════════
+const CALENDAR_IDEAS = [
+  'Erreur #1 à éviter','Ma routine secrète','Résultats après 30j','Ce que j\'ai appris','5 outils gratuits',
+  'Le hack que personne connaît','Mon histoire','Avant/Après','Questions fréquentes','La vérité sur',
+  'Comment j\'ai commencé','3 conseils rapides','Ce qui change tout','Mythe vs Réalité','Ma journée type'
+];
+
+function renderCalendar() {
+  const grid = document.getElementById('calendarGrid');
+  const days = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+  let html = days.map(d => `<div class="cal-header">${d}</div>`).join('');
+
+  const today = new Date().getDate();
+  for (let i = 1; i <= 28; i++) {
+    const idea = CALENDAR_IDEAS[(i-1) % CALENDAR_IDEAS.length];
+    const hasContent = i % 2 === 0 || i % 3 === 0;
+    html += `<div class="cal-day ${i===today?'today':''} ${hasContent?'has-content':''}">
+      <div class="cal-day-num">${i}</div>
+      ${hasContent ? `<div class="cal-day-topic">${idea}</div>` : ''}
+    </div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function generateCalendar() {
+  showToast('📅', 'Calendrier régénéré avec de nouvelles idées !');
+  renderCalendar();
+}
+
+// ══════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════
+function showToast(icon, msg) {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = `<span class="toast-icon">${icon}</span><span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, 3000);
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.ctrlKey) generateScript();
+  if (e.key === 'Escape') { closeAuth(); closeUpgrade(); }
+});
+
+// Close modals on overlay click
+document.getElementById('authModal').addEventListener('click', function(e) {
+  if (e.target === this) closeAuth();
+});
+document.getElementById('upgradeModal').addEventListener('click', function(e) {
+  if (e.target === this) closeUpgrade();
+});
+</script>
+</body>
+</html>
